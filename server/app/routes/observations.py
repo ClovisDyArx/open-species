@@ -9,8 +9,8 @@ from app import repository
 from app.auth import ContributorHash
 from app.config import settings
 from app.db import connection
-from app.schemas import ObservationIn, ObservationOut
-from app.services import photos
+from app.schemas import IdentifySuggestion, ObservationIn, ObservationOut
+from app.services import identify, photos
 from app.services.export import to_csv, to_geojson
 
 router = APIRouter()
@@ -112,12 +112,29 @@ def delete_contributor(owner: ContributorHash) -> Response:
 @router.get("/exports/observations.csv")
 def export_csv() -> Response:
     with connection() as conn:
-        rows = repository.list_public(conn, 500, None, None)
+        rows = list(repository.iter_public(conn))
     return Response(to_csv(rows), media_type="text/csv")
 
 
 @router.get("/exports/observations.geojson")
 def export_geojson() -> Response:
     with connection() as conn:
-        rows = repository.list_public(conn, 500, None, None)
+        rows = list(repository.iter_public(conn))
     return Response(to_geojson(rows), media_type="application/geo+json")
+
+
+@router.post("/identify", response_model=list[IdentifySuggestion])
+async def identify_species(
+    file: UploadFile,
+    owner: ContributorHash,
+    top_k: Annotated[int, Query(ge=1, le=10)] = 5,
+) -> list[IdentifySuggestion]:
+    data = await file.read(settings.max_photo_bytes + 1)
+    if len(data) > settings.max_photo_bytes:
+        raise HTTPException(status_code=413, detail="Photo too large")
+    try:
+        return await identify.identify_photo(data, top_k)
+    except identify.IdentifyRejectedError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except identify.IdentifyUnavailableError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error

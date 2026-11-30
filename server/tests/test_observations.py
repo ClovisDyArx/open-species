@@ -2,8 +2,12 @@ import io
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+import httpx
 from PIL import Image
 
+from app import repository
+from app.config import settings
+from app.services import identify
 from tests.conftest import make_jpeg_with_exif
 
 
@@ -16,6 +20,7 @@ def test_put_creates_then_updates_idempotently(client, owner, payload):
     created = client.put(f"/observations/{observation_id}", json=payload, headers=owner)
     assert created.status_code == 200
     assert created.json()["latitude"] == 59.3293
+    assert created.json()["taxon_id"] == "gbif:9705453"
     assert created.json()["longitude"] == 18.0686
 
     payload["count"] = 5
@@ -51,6 +56,9 @@ def test_validation(client, owner, payload):
     assert client.put(url, json={**payload, "latitude": 91}, headers=owner).status_code == 422
     assert client.put(url, json={**payload, "longitude": -181}, headers=owner).status_code == 422
     assert client.put(url, json={**payload, "count": 0}, headers=owner).status_code == 422
+    assert (
+        client.put(url, json={**payload, "taxon_id": "x; DROP"}, headers=owner).status_code == 422
+    )
     future = (datetime.now(UTC) + timedelta(days=2)).isoformat()
     assert (
         client.put(url, json={**payload, "observed_at": future}, headers=owner).status_code == 422
@@ -163,3 +171,77 @@ def test_exports(client, owner, payload):
     geojson = client.get("/exports/observations.geojson").json()
     assert geojson["features"][0]["geometry"]["coordinates"] == [18.0686, 59.3293]
     assert geojson["features"][0]["properties"]["basisOfRecord"] == "HumanObservation"
+    assert geojson["features"][0]["properties"]["taxonID"] == "gbif:9705453"
+
+
+def test_exports_include_every_row_across_pages(client, owner, payload, monkeypatch):
+    monkeypatch.setattr(repository, "EXPORT_PAGE_SIZE", 2)
+    ids = {str(uuid4()) for _ in range(5)}
+    for observation_id in ids:
+        client.put(f"/observations/{observation_id}", json=payload, headers=owner)
+    features = client.get("/exports/observations.geojson").json()["features"]
+    assert {feature["properties"]["occurrenceID"] for feature in features} == ids
+    csv_rows = client.get("/exports/observations.csv").text.strip().split("\n")
+    assert len(csv_rows) == 6
+
+
+def identify_transport(handler):
+    return httpx.MockTransport(handler)
+
+
+def test_identify_forwards_the_photo_and_returns_suggestions(client, owner, monkeypatch):
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["path"] = request.url.path
+        seen["top_k"] = request.url.params["top_k"]
+        seen["body_has_photo"] = b"filename" in request.content
+        return httpx.Response(
+            200,
+            json=[{"taxon_id": "gbif:9705453", "scientific_name": "Parus major", "score": 0.9}],
+        )
+
+    monkeypatch.setattr(settings, "identify_url", "http://identify")
+    monkeypatch.setattr(identify, "transport", identify_transport(handler))
+    response = client.post(
+        "/identify",
+        params={"top_k": 3},
+        files={"file": ("p.jpg", make_jpeg_with_exif(), "image/jpeg")},
+        headers=owner,
+    )
+    assert response.status_code == 200
+    assert response.json()[0]["scientific_name"] == "Parus major"
+    assert seen == {"path": "/identify", "top_k": "3", "body_has_photo": True}
+
+
+def test_identify_reports_unavailable_service_and_missing_config(client, owner, monkeypatch):
+    files = {"file": ("p.jpg", make_jpeg_with_exif(), "image/jpeg")}
+    assert client.post("/identify", files=files, headers=owner).status_code == 503
+
+    def failing(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("down", request=request)
+
+    monkeypatch.setattr(settings, "identify_url", "http://identify")
+    monkeypatch.setattr(identify, "transport", identify_transport(failing))
+    assert client.post("/identify", files=files, headers=owner).status_code == 503
+
+    monkeypatch.setattr(
+        identify, "transport", identify_transport(lambda request: httpx.Response(500))
+    )
+    assert client.post("/identify", files=files, headers=owner).status_code == 503
+
+
+def test_identify_passes_rejections_through_and_requires_contributor(client, owner, monkeypatch):
+    monkeypatch.setattr(settings, "identify_url", "http://identify")
+    monkeypatch.setattr(
+        identify,
+        "transport",
+        identify_transport(
+            lambda request: httpx.Response(422, json={"detail": "Not a valid image"})
+        ),
+    )
+    files = {"file": ("x.jpg", b"junk", "image/jpeg")}
+    rejected = client.post("/identify", files=files, headers=owner)
+    assert rejected.status_code == 422
+    assert rejected.json()["detail"] == "Not a valid image"
+    assert client.post("/identify", files=files).status_code == 422

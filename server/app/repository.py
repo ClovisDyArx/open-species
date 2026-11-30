@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from datetime import datetime
 from uuid import UUID
 
@@ -6,7 +7,7 @@ from psycopg import Connection
 from app.schemas import ObservationIn, ObservationOut
 
 SELECT_COLUMNS = """
-    id, species_name, count, observed_at,
+    id, species_name, taxon_id, count, observed_at,
     ST_Y(geom::geometry) AS latitude, ST_X(geom::geometry) AS longitude,
     accuracy_m, notes, recorded_by, status,
     CASE WHEN photo_path IS NULL THEN NULL ELSE '/observations/' || id || '/photo' END AS photo_url,
@@ -20,13 +21,14 @@ def upsert(
     row = conn.execute(
         f"""
         INSERT INTO observations
-            (id, contributor_hash, species_name, count, observed_at, geom,
+            (id, contributor_hash, species_name, taxon_id, count, observed_at, geom,
              accuracy_m, notes, recorded_by, status)
-        VALUES (%(id)s, %(owner)s, %(species_name)s, %(count)s, %(observed_at)s,
+        VALUES (%(id)s, %(owner)s, %(species_name)s, %(taxon_id)s, %(count)s, %(observed_at)s,
                 ST_SetSRID(ST_MakePoint(%(longitude)s, %(latitude)s), 4326)::geography,
                 %(accuracy_m)s, %(notes)s, %(recorded_by)s, %(status)s)
         ON CONFLICT (id) DO UPDATE SET
             species_name = EXCLUDED.species_name,
+            taxon_id = EXCLUDED.taxon_id,
             count = EXCLUDED.count,
             observed_at = EXCLUDED.observed_at,
             geom = EXCLUDED.geom,
@@ -77,6 +79,33 @@ def list_public(
         params,
     ).fetchall()
     return [ObservationOut(**row) for row in rows]
+
+
+EXPORT_PAGE_SIZE = 1000
+
+
+def iter_public(conn: Connection, page_size: int | None = None) -> Iterator[ObservationOut]:
+    size = page_size or EXPORT_PAGE_SIZE
+    cursor: tuple[datetime, UUID] | None = None
+    while True:
+        condition = "status = 'saved'"
+        params: dict[str, object] = {"limit": size}
+        if cursor is not None:
+            condition += " AND (observed_at, id) < (%(at)s, %(id)s)"
+            params.update(at=cursor[0], id=cursor[1])
+        rows = conn.execute(
+            f"""
+            SELECT {SELECT_COLUMNS} FROM observations
+            WHERE {condition}
+            ORDER BY observed_at DESC, id DESC LIMIT %(limit)s
+            """,
+            params,
+        ).fetchall()
+        for row in rows:
+            yield ObservationOut(**row)
+        if len(rows) < size:
+            return
+        cursor = (rows[-1]["observed_at"], rows[-1]["id"])
 
 
 def set_photo(conn: Connection, observation_id: UUID, path: str | None) -> None:

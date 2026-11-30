@@ -35,6 +35,7 @@ def other_owner() -> dict[str, str]:
 def payload() -> dict[str, object]:
     return {
         "species_name": "Parus major",
+        "taxon_id": "gbif:9705453",
         "count": 2,
         "observed_at": "2026-01-01T08:30:00Z",
         "latitude": 59.3293,
