@@ -1,0 +1,108 @@
+{
+  "tabs": {
+    "home": "Hem",
+    "settings": "Inställningar"
+  },
+  "home": {
+    "takePicture": "Ta ett foto",
+    "takePictureHint": "Öppnar kameran för att ta ett foto",
+    "manualEntry": "Manuell registrering",
+    "manualEntryHint": "Öppnar observationsformuläret utan foto",
+    "recentTitle": "Senaste observationer",
+    "seeAll": "Visa alla",
+    "noObservations": "Inga observationer ännu",
+    "unknownSpecies": "Oidentifierad art",
+    "newTitle": "Ny observation"
+  },
+  "camera": {
+    "loading": "Laddar...",
+    "permissionRequired": "Tillåt åtkomst till kameran.",
+    "authorize": "Tillåt",
+    "gallery": "Galleri",
+    "takePicture": "Ta ett foto",
+    "flip": "Vänd"
+  },
+  "preview": {
+    "cancel": "Avbryt",
+    "use": "Använd"
+  },
+  "form": {
+    "species": "Art",
+    "speciesPlaceholder": "Lämna tomt om okänd",
+    "count": "Antal",
+    "date": "Datum och tid",
+    "position": "Plats",
+    "locating": "Hämtar position...",
+    "noPosition": "Ingen position än",
+    "locationDenied": "Åtkomst till platsinformation nekad. Aktivera den i telefonens inställningar.",
+    "locate": "Använd min position",
+    "notes": "Anteckningar",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "saveError": "Det gick inte att spara observationen.",
+    "changeDate": "Ändra",
+    "picture": "Foto",
+    "addPhoto": "Lägg till foto",
+    "changePhoto": "Byt foto",
+    "removePhoto": "Ta bort",
+    "ai": "AI?",
+    "map": "Karta"
+  },
+  "feed": {
+    "title": "Observationer",
+    "showArchived": "Visa arkiverade",
+    "hideArchived": "Dölj arkiverade"
+  },
+  "detail": {
+    "title": "Observation",
+    "recordedBy": "Rapportör",
+    "anonymous": "Anonym",
+    "archivedBadge": "Arkiverad",
+    "edit": "Redigera",
+    "archive": "Arkivera",
+    "unarchive": "Avarkivera",
+    "delete": "Ta bort",
+    "deleteTitle": "Ta bort observationen?",
+    "deleteMessage": "Observationen och dess foto tas bort permanent från den här telefonen.",
+    "notFound": "Observationen hittades inte"
+  },
+  "edit": {
+    "title": "Redigera observation"
+  },
+  "settings": {
+    "title": "Inställningar",
+    "permissions": "Behörigheter",
+    "camera": "Kamera",
+    "location": "Plats",
+    "status": {
+      "granted": "Tillåten",
+      "denied": "Nekad",
+      "undetermined": "Inte tillfrågad än"
+    },
+    "openSystemSettings": "Öppna telefonens inställningar",
+    "identity": "Identitet",
+    "showName": "Visa mitt namn på mina observationer",
+    "displayNamePlaceholder": "Namn eller pseudonym",
+    "identityHint": "Av som standard: dina observationer är anonyma. Tidigare observationer ändras inte.",
+    "features": "Funktioner",
+    "allowAi": "Tillåt AI-förslag på art",
+    "allowExport": "Tillåt export till open-species-servern",
+    "featuresHint": "Sparas nu, används när funktionerna finns.",
+    "data": "Mina data",
+    "exportCsv": "Exportera som CSV",
+    "exportGeojson": "Exportera som GeoJSON",
+    "exportError": "Exporten misslyckades.",
+    "signPast": "Signera mina tidigare observationer",
+    "signPastConfirm": "Koppla alla anonyma observationer till \"{{name}}\"?",
+    "signPastNeedsName": "Ange ett namn först.",
+    "deleteAll": "Ta bort alla mina observationer",
+    "deleteAllTitle": "Ta bort allt?",
+    "deleteAllMessage": "Alla observationer och foton på den här telefonen tas bort permanent.",
+    "serverUrlPlaceholder": "Serveradress, t.ex. http://192.168.1.20:8000",
+    "syncNow": "Synkronisera nu",
+    "syncDisabled": "Export är inte tillåten.",
+    "syncNoServer": "Ange en giltig serveradress.",
+    "syncDone": "Skickade: {{uploaded}}, borttagna: {{deleted}}, misslyckade: {{failed}}",
+    "syncFailed": "Synkroniseringen misslyckades."
+  }
+}

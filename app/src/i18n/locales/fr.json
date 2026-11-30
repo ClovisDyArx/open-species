@@ -1,0 +1,108 @@
+{
+  "tabs": {
+    "home": "Accueil",
+    "settings": "Réglages"
+  },
+  "home": {
+    "takePicture": "Prendre une photo",
+    "takePictureHint": "Ouvre l'appareil photo pour prendre une photo",
+    "manualEntry": "Saisie manuelle",
+    "manualEntryHint": "Ouvre le formulaire d'observation sans photo",
+    "recentTitle": "Observations récentes",
+    "seeAll": "Tout voir",
+    "noObservations": "Aucune observation pour l'instant",
+    "unknownSpecies": "Espèce non identifiée",
+    "newTitle": "Nouvelle observation"
+  },
+  "camera": {
+    "loading": "Chargement...",
+    "permissionRequired": "Veuillez autoriser l'accès à l'appareil photo.",
+    "authorize": "Autoriser",
+    "gallery": "Galerie",
+    "takePicture": "Prendre une photo",
+    "flip": "Retourner"
+  },
+  "preview": {
+    "cancel": "Annuler",
+    "use": "Utiliser"
+  },
+  "form": {
+    "species": "Espèce",
+    "speciesPlaceholder": "Laisser vide si inconnue",
+    "count": "Nombre",
+    "date": "Date et heure",
+    "position": "Position",
+    "locating": "Localisation en cours...",
+    "noPosition": "Pas encore de position",
+    "locationDenied": "Accès à la localisation refusé. Active-le dans les réglages du téléphone.",
+    "locate": "Utiliser ma position",
+    "notes": "Notes",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saveError": "Impossible d'enregistrer l'observation.",
+    "changeDate": "Modifier",
+    "picture": "Photo",
+    "addPhoto": "Ajouter une photo",
+    "changePhoto": "Changer la photo",
+    "removePhoto": "Retirer",
+    "ai": "IA ?",
+    "map": "Carte"
+  },
+  "feed": {
+    "title": "Observations",
+    "showArchived": "Afficher les archivées",
+    "hideArchived": "Masquer les archivées"
+  },
+  "detail": {
+    "title": "Observation",
+    "recordedBy": "Observateur",
+    "anonymous": "Anonyme",
+    "archivedBadge": "Archivée",
+    "edit": "Modifier",
+    "archive": "Archiver",
+    "unarchive": "Désarchiver",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer cette observation ?",
+    "deleteMessage": "L'observation et sa photo seront définitivement supprimées de ce téléphone.",
+    "notFound": "Observation introuvable"
+  },
+  "edit": {
+    "title": "Modifier l'observation"
+  },
+  "settings": {
+    "title": "Réglages",
+    "permissions": "Autorisations",
+    "camera": "Appareil photo",
+    "location": "Localisation",
+    "status": {
+      "granted": "Accordée",
+      "denied": "Refusée",
+      "undetermined": "Pas encore demandée"
+    },
+    "openSystemSettings": "Ouvrir les réglages du téléphone",
+    "identity": "Identité",
+    "showName": "Afficher mon nom sur mes observations",
+    "displayNamePlaceholder": "Nom ou pseudonyme",
+    "identityHint": "Désactivé par défaut : tes observations sont anonymes. Les observations passées ne sont pas modifiées.",
+    "features": "Fonctionnalités",
+    "allowAi": "Autoriser les suggestions d'espèce par IA",
+    "allowExport": "Autoriser l'export vers le serveur open-species",
+    "featuresHint": "Enregistré dès maintenant, utilisé quand ces fonctionnalités existeront.",
+    "data": "Mes données",
+    "exportCsv": "Exporter en CSV",
+    "exportGeojson": "Exporter en GeoJSON",
+    "exportError": "L'export a échoué.",
+    "signPast": "Signer mes observations passées",
+    "signPastConfirm": "Attribuer toutes les observations anonymes à « {{name}} » ?",
+    "signPastNeedsName": "Saisis d'abord un nom.",
+    "deleteAll": "Supprimer toutes mes observations",
+    "deleteAllTitle": "Tout supprimer ?",
+    "deleteAllMessage": "Toutes les observations et photos de ce téléphone seront définitivement supprimées.",
+    "serverUrlPlaceholder": "Adresse du serveur, ex. http://192.168.1.20:8000",
+    "syncNow": "Synchroniser maintenant",
+    "syncDisabled": "L'export n'est pas autorisé.",
+    "syncNoServer": "Saisis une adresse de serveur valide.",
+    "syncDone": "Envoyées : {{uploaded}}, supprimées : {{deleted}}, échecs : {{failed}}",
+    "syncFailed": "La synchronisation a échoué."
+  }
+}
