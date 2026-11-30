@@ -1,0 +1,102 @@
+from datetime import datetime
+from uuid import UUID
+
+from psycopg import Connection
+
+from app.schemas import ObservationIn, ObservationOut
+
+SELECT_COLUMNS = """
+    id, species_name, count, observed_at,
+    ST_Y(geom::geometry) AS latitude, ST_X(geom::geometry) AS longitude,
+    accuracy_m, notes, recorded_by, status,
+    CASE WHEN photo_path IS NULL THEN NULL ELSE '/observations/' || id || '/photo' END AS photo_url,
+    created_at, updated_at
+"""
+
+
+def upsert(
+    conn: Connection, observation_id: UUID, owner: str, data: ObservationIn
+) -> ObservationOut | None:
+    row = conn.execute(
+        f"""
+        INSERT INTO observations
+            (id, contributor_hash, species_name, count, observed_at, geom,
+             accuracy_m, notes, recorded_by, status)
+        VALUES (%(id)s, %(owner)s, %(species_name)s, %(count)s, %(observed_at)s,
+                ST_SetSRID(ST_MakePoint(%(longitude)s, %(latitude)s), 4326)::geography,
+                %(accuracy_m)s, %(notes)s, %(recorded_by)s, %(status)s)
+        ON CONFLICT (id) DO UPDATE SET
+            species_name = EXCLUDED.species_name,
+            count = EXCLUDED.count,
+            observed_at = EXCLUDED.observed_at,
+            geom = EXCLUDED.geom,
+            accuracy_m = EXCLUDED.accuracy_m,
+            notes = EXCLUDED.notes,
+            recorded_by = EXCLUDED.recorded_by,
+            status = EXCLUDED.status,
+            updated_at = now()
+        WHERE observations.contributor_hash = EXCLUDED.contributor_hash
+        RETURNING {SELECT_COLUMNS}
+        """,
+        {"id": observation_id, "owner": owner, **data.model_dump()},
+    ).fetchone()
+    return ObservationOut(**row) if row else None
+
+
+def get(conn: Connection, observation_id: UUID) -> tuple[ObservationOut, str] | None:
+    row = conn.execute(
+        f"SELECT {SELECT_COLUMNS}, contributor_hash FROM observations WHERE id = %s",
+        (observation_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    owner = row.pop("contributor_hash")
+    return ObservationOut(**row), owner
+
+
+def list_public(
+    conn: Connection,
+    limit: int,
+    before: datetime | None,
+    bbox: tuple[float, float, float, float] | None,
+) -> list[ObservationOut]:
+    conditions = ["status = 'saved'"]
+    params: dict[str, object] = {"limit": limit}
+    if before is not None:
+        conditions.append("observed_at < %(before)s")
+        params["before"] = before
+    if bbox is not None:
+        conditions.append("geom::geometry && ST_MakeEnvelope(%(w)s, %(s)s, %(e)s, %(n)s, 4326)")
+        params.update(w=bbox[0], s=bbox[1], e=bbox[2], n=bbox[3])
+    rows = conn.execute(
+        f"""
+        SELECT {SELECT_COLUMNS} FROM observations
+        WHERE {" AND ".join(conditions)}
+        ORDER BY observed_at DESC LIMIT %(limit)s
+        """,
+        params,
+    ).fetchall()
+    return [ObservationOut(**row) for row in rows]
+
+
+def set_photo(conn: Connection, observation_id: UUID, path: str | None) -> None:
+    conn.execute("UPDATE observations SET photo_path = %s WHERE id = %s", (path, observation_id))
+
+
+def photo_of(conn: Connection, observation_id: UUID) -> str | None:
+    row = conn.execute(
+        "SELECT photo_path FROM observations WHERE id = %s AND status = 'saved'",
+        (observation_id,),
+    ).fetchone()
+    return row["photo_path"] if row else None
+
+
+def delete(conn: Connection, observation_id: UUID) -> None:
+    conn.execute("DELETE FROM observations WHERE id = %s", (observation_id,))
+
+
+def delete_all_of(conn: Connection, owner: str) -> list[UUID]:
+    rows = conn.execute(
+        "DELETE FROM observations WHERE contributor_hash = %s RETURNING id", (owner,)
+    ).fetchall()
+    return [row["id"] for row in rows]
