@@ -6,12 +6,15 @@ function getPhotosDirectory(): Directory {
   return directory;
 }
 
+export function isStoredPhoto(uri: string): boolean {
+  return uri.startsWith(getPhotosDirectory().uri);
+}
+
 export async function persistPhoto(sourceUri: string): Promise<string> {
   const destination = new File(getPhotosDirectory(), `${Date.now()}.jpg`);
   try {
     new File(sourceUri).copySync(destination);
-  } catch (error) {
-    console.warn('[photo] direct copy failed, falling back to fetch', sourceUri, error);
+  } catch {
     const response = await fetch(sourceUri);
     destination.write(new Uint8Array(await response.arrayBuffer()));
   }
