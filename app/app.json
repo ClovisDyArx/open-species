@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "app",
-    "slug": "app",
+    "name": "open-species",
+    "slug": "open-species",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "app",
+    "scheme": "openspecies",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
