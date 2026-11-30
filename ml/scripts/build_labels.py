@@ -48,12 +48,13 @@ async def fetch_label(client: httpx.AsyncClient, semaphore: asyncio.Semaphore, k
     return {"taxon_id": f"gbif:{key}", "scientific_name": name, "taxonomy": taxonomy}
 
 
-async def main(country: str, per_kingdom: int, concurrency: int) -> None:
+async def main(countries: list[str], per_kingdom: int, concurrency: int) -> None:
     semaphore = asyncio.Semaphore(concurrency)
     async with httpx.AsyncClient(timeout=30) as client:
         keys: list[int] = []
-        for kingdom in KINGDOMS.values():
-            keys.extend(await top_species_keys(client, country, kingdom, per_kingdom))
+        for country in countries:
+            for kingdom in KINGDOMS.values():
+                keys.extend(await top_species_keys(client, country, kingdom, per_kingdom))
         labels = await asyncio.gather(*(fetch_label(client, semaphore, key) for key in keys))
     unique = {label["taxon_id"]: label for label in labels if label}
     OUTPUT.write_text(json.dumps(list(unique.values()), ensure_ascii=False))
@@ -62,8 +63,8 @@ async def main(country: str, per_kingdom: int, concurrency: int) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--country", default="SE")
+    parser.add_argument("--countries", default="SE,FR")
     parser.add_argument("--per-kingdom", type=int, default=1500)
     parser.add_argument("--concurrency", type=int, default=10)
     arguments = parser.parse_args()
-    asyncio.run(main(arguments.country, arguments.per_kingdom, arguments.concurrency))
+    asyncio.run(main(arguments.countries.split(","), arguments.per_kingdom, arguments.concurrency))
