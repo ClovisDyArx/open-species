@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: openspecies
+      POSTGRES_PASSWORD: openspecies
+      POSTGRES_DB: openspecies
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openspecies -d openspecies"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://openspecies:openspecies@db:5432/openspecies
+      PHOTO_DIR: /data/photos
+    ports:
+      - "8000:8000"
+    volumes:
+      - photos:/data/photos
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  photos:
