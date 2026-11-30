@@ -1,0 +1,145 @@
+import { Image } from 'expo-image';
+import { useTranslation } from 'react-i18next';
+import { Button, ScrollView, TextInput, View } from 'react-native';
+
+import { ThemedText } from '@/components/themes/themed-text';
+import { canPickDateTime, pickDateTime } from '@/hooks/observations/use-pick-date-time';
+import { useTheme } from '@/hooks/use-theme';
+import type { ObservationDraft, Position } from '@/types/observation';
+
+type ObservationFormProps = {
+  draft: ObservationDraft;
+  onChange: <K extends keyof ObservationDraft>(field: K, value: ObservationDraft[K]) => void;
+  isValid: boolean;
+  isLocating: boolean;
+  locationDenied: boolean;
+  onLocate: () => void;
+  onPickPhoto?: () => void;
+  onSave: () => void;
+  onCancel: () => void;
+};
+
+function formatPosition(position: Position): string {
+  const accuracy =
+    position.accuracyMeters !== null ? ` (±${Math.round(position.accuracyMeters)} m)` : '';
+  return `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}${accuracy}`;
+}
+
+export function ObservationForm({
+  draft,
+  onChange,
+  isValid,
+  isLocating,
+  locationDenied,
+  onLocate,
+  onPickPhoto,
+  onSave,
+  onCancel,
+}: ObservationFormProps) {
+  const { t, i18n } = useTranslation();
+  const theme = useTheme();
+
+  const inputStyle = {
+    color: theme.text,
+    backgroundColor: theme.backgroundElement,
+    borderRadius: 8,
+    padding: 12,
+  };
+
+  return (
+    <ScrollView
+      contentContainerStyle={{ padding: 16, gap: 16 }}
+      keyboardShouldPersistTaps="handled">
+      {(draft.photoUri !== null || onPickPhoto) && (
+        <View style={{ gap: 4 }}>
+          <ThemedText type="smallBold">{t('form.picture')}</ThemedText>
+          {draft.photoUri !== null && (
+            <Image
+              source={{ uri: draft.photoUri }}
+              contentFit="cover"
+              style={{ width: '100%', height: 220, borderRadius: 12 }}
+            />
+          )}
+          {onPickPhoto && (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
+              <Button
+                title={draft.photoUri !== null ? t('form.changePhoto') : t('form.addPhoto')}
+                onPress={onPickPhoto}
+              />
+              {draft.photoUri !== null && (
+                <Button title={t('form.removePhoto')} onPress={() => onChange('photoUri', null)} />
+              )}
+            </View>
+          )}
+        </View>
+      )}
+
+      <View style={{ gap: 4 }}>
+        <ThemedText type="smallBold">{t('form.species')}</ThemedText>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <TextInput
+            style={[inputStyle, { flex: 1 }]}
+            value={draft.speciesName}
+            onChangeText={(text) => onChange('speciesName', text)}
+            placeholder={t('form.speciesPlaceholder')}
+            placeholderTextColor={theme.textSecondary}
+          />
+          <Button title={t('form.ai')} onPress={() => undefined} disabled />
+        </View>
+      </View>
+
+      <View style={{ gap: 4 }}>
+        <ThemedText type="smallBold">{t('form.count')}</ThemedText>
+        <TextInput
+          style={inputStyle}
+          value={draft.count}
+          onChangeText={(text) => onChange('count', text.replace(/[^0-9]/g, ''))}
+          keyboardType="number-pad"
+        />
+      </View>
+
+      <View style={{ gap: 4 }}>
+        <ThemedText type="smallBold">{t('form.date')}</ThemedText>
+        <ThemedText>{draft.observedAt.toLocaleString(i18n.language)}</ThemedText>
+        {canPickDateTime() && (
+          <Button
+            title={t('form.changeDate')}
+            onPress={() => pickDateTime(draft.observedAt, (date) => onChange('observedAt', date))}
+          />
+        )}
+      </View>
+
+      <View style={{ gap: 4 }}>
+        <ThemedText type="smallBold">{t('form.position')}</ThemedText>
+        <ThemedText>
+          {isLocating
+            ? t('form.locating')
+            : draft.position !== null
+              ? formatPosition(draft.position)
+              : locationDenied
+                ? t('form.locationDenied')
+                : t('form.noPosition')}
+        </ThemedText>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
+          <Button title={t('form.locate')} onPress={onLocate} disabled={isLocating} />
+          <Button title={t('form.map')} onPress={() => undefined} disabled />
+        </View>
+      </View>
+
+      <View style={{ gap: 4 }}>
+        <ThemedText type="smallBold">{t('form.notes')}</ThemedText>
+        <TextInput
+          style={[inputStyle, { minHeight: 90, textAlignVertical: 'top' }]}
+          value={draft.notes}
+          onChangeText={(text) => onChange('notes', text)}
+          multiline
+        />
+      </View>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
+        <Button title={t('form.cancel')} onPress={onCancel} />
+        <Button title={t('form.save')} onPress={onSave} disabled={!isValid} />
+      </View>
+    </ScrollView>
+  );
+}
