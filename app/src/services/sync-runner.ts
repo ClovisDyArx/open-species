@@ -15,7 +15,7 @@ async function buildPhotoBody(photoUri: string): Promise<BodyInit> {
   return form;
 }
 
-export async function syncNow(): Promise<SyncOutcome> {
+async function performSync(): Promise<SyncOutcome> {
   if (getSetting('allow_export') !== '1') return 'disabled';
   const serverUrl = normalizeServerUrl(getSetting('server_url') ?? '');
   if (serverUrl === null) return 'no-server';
@@ -32,4 +32,19 @@ export async function syncNow(): Promise<SyncOutcome> {
       clearDeletion: clearPendingDeletion,
     },
   });
+}
+
+let running: Promise<SyncOutcome> | null = null;
+
+export function syncNow(): Promise<SyncOutcome> {
+  if (running === null) {
+    running = performSync().finally(() => {
+      running = null;
+    });
+  }
+  return running;
+}
+
+export function requestSync(): void {
+  void syncNow().catch((error) => console.warn('[sync] failed', error));
 }

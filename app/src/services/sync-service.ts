@@ -30,6 +30,7 @@ export function normalizeServerUrl(value: string): string | null {
 function toPayload(observation: ObservationDetail) {
   return {
     species_name: observation.speciesName,
+    taxon_id: observation.taxonId,
     count: observation.count,
     observed_at: observation.observedAt,
     latitude: observation.position.latitude,
