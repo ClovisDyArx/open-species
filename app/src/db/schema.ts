@@ -34,4 +34,15 @@ export const MIGRATIONS: string[] = [
     id TEXT PRIMARY KEY NOT NULL
   );
   `,
+  `
+  ALTER TABLE observations ADD COLUMN taxon_id TEXT;
+  `,
+  `
+  CREATE TABLE drafts
+  (
+    id TEXT PRIMARY KEY NOT NULL,
+    payload TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  `,
 ];

@@ -14,6 +14,7 @@ export type Position = {
 export type ObservationDraft = {
   photoUri: string | null;
   speciesName: string;
+  taxonId: string | null;
   count: string;
   observedAt: Date;
   position: Position | null;
@@ -26,6 +27,7 @@ export type ObservationDetail = {
   id: string;
   photoUri: string | null;
   speciesName: string | null;
+  taxonId: string | null;
   count: number;
   observedAt: string;
   position: Position;
@@ -33,3 +35,11 @@ export type ObservationDetail = {
   status: ObservationStatus;
   recordedBy: string | null;
 };
+
+export type TaxonSuggestion = {
+  taxonId: string;
+  scientificName: string;
+  vernacularName: string | null;
+};
+
+export type AiSuggestion = TaxonSuggestion & { score: number };

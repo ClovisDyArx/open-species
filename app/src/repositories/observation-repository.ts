@@ -16,6 +16,7 @@ type SummaryRow = {
 };
 
 type DetailRow = SummaryRow & {
+  taxon_id: string | null;
   count: number;
   latitude: number;
   longitude: number;
@@ -39,6 +40,7 @@ function rowToSummary(row: SummaryRow): ObservationSummary {
 function rowToDetail(row: DetailRow): ObservationDetail {
   return {
     ...rowToSummary(row),
+    taxonId: row.taxon_id,
     count: row.count,
     position: {
       latitude: row.latitude,
@@ -66,13 +68,14 @@ export function insertObservation(
   const id = randomUUID();
   db.runSync(
     `INSERT INTO observations
-      (id, photo_uri, species_name, count, observed_at, recorded_by,
+      (id, photo_uri, species_name, taxon_id, count, observed_at, recorded_by,
        latitude, longitude, accuracy_gps, notes, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       photoUri,
       draft.speciesName.trim() || null,
+      draft.taxonId,
       parseCount(draft.count),
       draft.observedAt.toISOString(),
       recordedBy,
@@ -92,12 +95,13 @@ export function updateObservation(id: string, draft: ObservationDraft): void {
   }
   db.runSync(
     `UPDATE observations
-     SET species_name = ?, count = ?, observed_at = ?,
+     SET species_name = ?, taxon_id = ?, count = ?, observed_at = ?,
          latitude = ?, longitude = ?, accuracy_gps = ?, notes = ?,
          sync_state = CASE WHEN sync_state = 'synced' THEN 'pending' ELSE sync_state END
      WHERE id = ?`,
     [
       draft.speciesName.trim() || null,
+      draft.taxonId,
       parseCount(draft.count),
       draft.observedAt.toISOString(),
       draft.position.latitude,
