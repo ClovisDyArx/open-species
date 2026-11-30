@@ -10,7 +10,7 @@ import { useSettings } from '@/hooks/settings/use-settings';
 import { deleteAllObservations, signPastObservations } from '@/repositories/observation-repository';
 import { exportAndShare, type ExportFormat } from '@/services/export-share';
 import { deletePhoto } from '@/services/photo-storage';
-import { requestSync, syncNow } from '@/services/sync-runner';
+import { requestSync, restoreFromServer, syncNow } from '@/services/sync-runner';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -30,6 +30,21 @@ export default function SettingsScreen() {
     } catch (error) {
       console.warn('[sync] failed', error);
       setSyncMessage(t('settings.syncFailed'));
+    } finally {
+      setIsSyncing(false);
+    }
+  }
+
+  async function handleRestore() {
+    setIsSyncing(true);
+    try {
+      const outcome = await restoreFromServer();
+      if (outcome === 'disabled') setSyncMessage(t('settings.syncDisabled'));
+      else if (outcome === 'no-server') setSyncMessage(t('settings.syncNoServer'));
+      else setSyncMessage(t('settings.restoreDone', outcome));
+    } catch (error) {
+      console.warn('[restore] failed', error);
+      setSyncMessage(t('settings.restoreFailed'));
     } finally {
       setIsSyncing(false);
     }
@@ -83,6 +98,7 @@ export default function SettingsScreen() {
           onOpenSystemSettings={() => void Linking.openSettings()}
           onExport={(format) => void handleExport(format)}
           onSyncNow={() => void handleSync()}
+          onRestore={() => void handleRestore()}
           isSyncing={isSyncing}
           syncMessage={syncMessage}
           onSignPast={handleSignPast}

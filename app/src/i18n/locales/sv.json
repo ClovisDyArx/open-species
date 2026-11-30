@@ -120,7 +120,10 @@
     "syncDisabled": "Export är inte tillåten.",
     "syncNoServer": "Ange en giltig serveradress.",
     "syncDone": "Skickade: {{uploaded}}, borttagna: {{deleted}}, misslyckade: {{failed}}",
-    "syncFailed": "Synkroniseringen misslyckades."
+    "syncFailed": "Synkroniseringen misslyckades.",
+    "restore": "Återställ från servern",
+    "restoreDone": "Återställda: {{restored}}, redan här: {{skipped}}, misslyckade: {{failed}}",
+    "restoreFailed": "Återställningen misslyckades."
   },
   "map": {
     "title": "Välj en plats",

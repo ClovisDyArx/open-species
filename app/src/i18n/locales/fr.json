@@ -120,7 +120,10 @@
     "syncDisabled": "L'export n'est pas autorisé.",
     "syncNoServer": "Saisis une adresse de serveur valide.",
     "syncDone": "Envoyées : {{uploaded}}, supprimées : {{deleted}}, échecs : {{failed}}",
-    "syncFailed": "La synchronisation a échoué."
+    "syncFailed": "La synchronisation a échoué.",
+    "restore": "Restaurer depuis le serveur",
+    "restoreDone": "Restaurées : {{restored}}, déjà présentes : {{skipped}}, échecs : {{failed}}",
+    "restoreFailed": "La restauration a échoué."
   },
   "map": {
     "title": "Choisir une position",

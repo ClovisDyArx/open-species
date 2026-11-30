@@ -27,3 +27,15 @@ export function deletePhoto(uri: string): void {
     file.delete();
   }
 }
+
+export async function downloadPhoto(url: string): Promise<string | null> {
+  try {
+    const file = await File.downloadFileAsync(
+      url,
+      new File(getPhotosDirectory(), `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`),
+    );
+    return file.uri;
+  } catch {
+    return null;
+  }
+}

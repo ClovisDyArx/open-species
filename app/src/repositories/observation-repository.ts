@@ -199,3 +199,49 @@ export function listPendingDeletions(): string[] {
 export function clearPendingDeletion(id: string): void {
   db.runSync('DELETE FROM pending_deletions WHERE id = ?', [id]);
 }
+
+export function hasObservationOrTombstone(id: string): boolean {
+  const row = db.getFirstSync<{ found: number }>(
+    `SELECT 1 AS found FROM observations WHERE id = ?
+     UNION SELECT 1 FROM pending_deletions WHERE id = ?`,
+    [id, id],
+  );
+  return row !== null;
+}
+
+export function insertRestoredObservation(observation: {
+  id: string;
+  photoUri: string | null;
+  speciesName: string | null;
+  taxonId: string | null;
+  count: number;
+  observedAt: string;
+  recordedBy: string | null;
+  latitude: number;
+  longitude: number;
+  accuracyMeters: number | null;
+  notes: string;
+  status: ObservationStatus;
+}): void {
+  db.runSync(
+    `INSERT INTO observations
+      (id, photo_uri, species_name, taxon_id, count, observed_at, recorded_by,
+       latitude, longitude, accuracy_gps, notes, status, sync_state, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'synced', ?)`,
+    [
+      observation.id,
+      observation.photoUri,
+      observation.speciesName,
+      observation.taxonId,
+      observation.count,
+      observation.observedAt,
+      observation.recordedBy,
+      observation.latitude,
+      observation.longitude,
+      observation.accuracyMeters,
+      observation.notes,
+      observation.status,
+      new Date().toISOString(),
+    ],
+  );
+}

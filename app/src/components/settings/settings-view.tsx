@@ -14,6 +14,7 @@ type SettingsViewProps = {
   onOpenSystemSettings: () => void;
   onExport: (format: ExportFormat) => void;
   onSyncNow: () => void;
+  onRestore: () => void;
   isSyncing: boolean;
   syncMessage: string | null;
   onSignPast: () => void;
@@ -59,6 +60,7 @@ export function SettingsView({
   onOpenSystemSettings,
   onExport,
   onSyncNow,
+  onRestore,
   isSyncing,
   syncMessage,
   onSignPast,
@@ -135,6 +137,7 @@ export function SettingsView({
         {settings.allowExport && (
           <>
             <Button title={t('settings.syncNow')} onPress={onSyncNow} disabled={isSyncing} />
+            <Button title={t('settings.restore')} onPress={onRestore} disabled={isSyncing} />
             {syncMessage !== null && <ThemedText type="small">{syncMessage}</ThemedText>}
           </>
         )}
