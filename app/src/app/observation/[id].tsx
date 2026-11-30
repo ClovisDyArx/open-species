@@ -8,6 +8,7 @@ import { ThemedView } from '@/components/themes/themed-view';
 import { useObservation } from '@/hooks/observations/use-observation';
 import { deleteObservation, setObservationStatus } from '@/repositories/observation-repository';
 import { deletePhoto } from '@/services/photo-storage';
+import { requestSync } from '@/services/sync-runner';
 
 export default function ObservationDetailScreen() {
   const { t } = useTranslation();
@@ -30,6 +31,7 @@ export default function ObservationDetailScreen() {
     if (observation === null) return;
     setObservationStatus(id, observation.status === 'archived' ? 'saved' : 'archived');
     reload();
+    requestSync();
   }
 
   function confirmDelete() {
@@ -40,6 +42,7 @@ export default function ObservationDetailScreen() {
         style: 'destructive',
         onPress: () => {
           deleteObservation(id);
+          requestSync();
           if (observation?.photoUri) {
             deletePhoto(observation.photoUri);
           }

@@ -1,20 +1,30 @@
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
-import { Button, ScrollView, TextInput, View } from 'react-native';
+import { Button, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themes/themed-text';
 import { canPickDateTime, pickDateTime } from '@/hooks/observations/use-pick-date-time';
+import type { AiIdentification } from '@/hooks/taxa/use-ai-identification';
+import type { TaxonSearch } from '@/hooks/taxa/use-taxon-search';
 import { useTheme } from '@/hooks/use-theme';
-import type { ObservationDraft, Position } from '@/types/observation';
+import type { ObservationDraft, Position, TaxonSuggestion } from '@/types/observation';
 
 type ObservationFormProps = {
   draft: ObservationDraft;
   onChange: <K extends keyof ObservationDraft>(field: K, value: ObservationDraft[K]) => void;
+  onSpeciesChange: (text: string) => void;
+  onSelectTaxon: (suggestion: TaxonSuggestion) => void;
+  taxa: TaxonSearch;
+  ai: AiIdentification;
+  onIdentify: () => void;
+  onOpenMap: () => void;
   isValid: boolean;
   isLocating: boolean;
   locationDenied: boolean;
   onLocate: () => void;
   onPickPhoto?: () => void;
+  onRemovePhoto?: () => void;
+  onDiscard?: () => void;
   onSave: () => void;
   onCancel: () => void;
 };
@@ -28,11 +38,19 @@ function formatPosition(position: Position): string {
 export function ObservationForm({
   draft,
   onChange,
+  onSpeciesChange,
+  onSelectTaxon,
+  taxa,
+  ai,
+  onIdentify,
+  onOpenMap,
   isValid,
   isLocating,
   locationDenied,
   onLocate,
   onPickPhoto,
+  onRemovePhoto,
+  onDiscard,
   onSave,
   onCancel,
 }: ObservationFormProps) {
@@ -67,7 +85,7 @@ export function ObservationForm({
                 onPress={onPickPhoto}
               />
               {draft.photoUri !== null && (
-                <Button title={t('form.removePhoto')} onPress={() => onChange('photoUri', null)} />
+                <Button title={t('form.removePhoto')} onPress={() => onRemovePhoto?.()} />
               )}
             </View>
           )}
@@ -80,12 +98,47 @@ export function ObservationForm({
           <TextInput
             style={[inputStyle, { flex: 1 }]}
             value={draft.speciesName}
-            onChangeText={(text) => onChange('speciesName', text)}
+            onChangeText={onSpeciesChange}
             placeholder={t('form.speciesPlaceholder')}
             placeholderTextColor={theme.textSecondary}
           />
-          <Button title={t('form.ai')} onPress={() => undefined} disabled />
+          <Button
+            title={t('form.ai')}
+            onPress={onIdentify}
+            disabled={draft.photoUri === null || ai.isIdentifying}
+          />
         </View>
+        {draft.taxonId !== null && (
+          <ThemedText type="small">{t('form.taxonLinked', { id: draft.taxonId })}</ThemedText>
+        )}
+        {ai.isIdentifying && <ThemedText type="small">{t('form.aiIdentifying')}</ThemedText>}
+        {ai.message !== null && (
+          <ThemedText type="small">{t(`form.aiMessage.${ai.message}`)}</ThemedText>
+        )}
+        {ai.suggestions.map((suggestion) => (
+          <Pressable
+            key={`ai-${suggestion.taxonId}`}
+            onPress={() => onSelectTaxon(suggestion)}
+            style={{ ...inputStyle, paddingVertical: 8 }}>
+            <ThemedText>{suggestion.scientificName}</ThemedText>
+            <ThemedText type="small">
+              {t('form.aiConfidence', { percent: Math.round(suggestion.score * 100) })}
+            </ThemedText>
+          </Pressable>
+        ))}
+        {taxa.isSearching && <ThemedText type="small">{t('form.taxonSearching')}</ThemedText>}
+        {taxa.failed && <ThemedText type="small">{t('form.taxonOffline')}</ThemedText>}
+        {taxa.suggestions.map((suggestion) => (
+          <Pressable
+            key={suggestion.taxonId}
+            onPress={() => onSelectTaxon(suggestion)}
+            style={{ ...inputStyle, paddingVertical: 8 }}>
+            <ThemedText>{suggestion.scientificName}</ThemedText>
+            {suggestion.vernacularName !== null && (
+              <ThemedText type="small">{suggestion.vernacularName}</ThemedText>
+            )}
+          </Pressable>
+        ))}
       </View>
 
       <View style={{ gap: 4 }}>
@@ -122,7 +175,7 @@ export function ObservationForm({
         </ThemedText>
         <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
           <Button title={t('form.locate')} onPress={onLocate} disabled={isLocating} />
-          <Button title={t('form.map')} onPress={() => undefined} disabled />
+          <Button title={t('form.map')} onPress={onOpenMap} />
         </View>
       </View>
 
@@ -140,6 +193,7 @@ export function ObservationForm({
         <Button title={t('form.cancel')} onPress={onCancel} />
         <Button title={t('form.save')} onPress={onSave} disabled={!isValid} />
       </View>
+      {onDiscard && <Button title={t('form.discard')} onPress={onDiscard} color="#d32f2f" />}
     </ScrollView>
   );
 }

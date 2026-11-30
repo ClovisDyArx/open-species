@@ -12,7 +12,8 @@
     "seeAll": "Visa alla",
     "noObservations": "Inga observationer ännu",
     "unknownSpecies": "Oidentifierad art",
-    "newTitle": "Ny observation"
+    "newTitle": "Ny observation",
+    "draftsTitle": "Utkast"
   },
   "camera": {
     "loading": "Laddar...",
@@ -46,7 +47,22 @@
     "changePhoto": "Byt foto",
     "removePhoto": "Ta bort",
     "ai": "AI?",
-    "map": "Karta"
+    "map": "Karta",
+    "taxonLinked": "Kopplad till GBIF-taxon {{id}}",
+    "taxonSearching": "Söker taxa…",
+    "taxonOffline": "Sökningen är inte tillgänglig: din text sparas som den är.",
+    "discard": "Ta bort utkastet",
+    "discardTitle": "Ta bort utkastet?",
+    "discardMessage": "Utkastet och dess foto tas bort från den här telefonen.",
+    "aiIdentifying": "Identifierar…",
+    "aiConfidence": "AI-förslag, {{percent}} % säkerhet",
+    "aiMessage": {
+      "disabled": "Slå först på AI-förslag i inställningarna.",
+      "no-server": "Ange först serveradressen i inställningarna.",
+      "unavailable": "Identifieringen är inte tillgänglig just nu.",
+      "rejected": "Servern kunde inte läsa fotot.",
+      "empty": "Inget förslag för det här fotot."
+    }
   },
   "feed": {
     "title": "Observationer",
@@ -64,7 +80,8 @@
     "delete": "Ta bort",
     "deleteTitle": "Ta bort observationen?",
     "deleteMessage": "Observationen och dess foto tas bort permanent från den här telefonen.",
-    "notFound": "Observationen hittades inte"
+    "notFound": "Observationen hittades inte",
+    "taxonId": "Taxon"
   },
   "edit": {
     "title": "Redigera observation"
@@ -85,9 +102,9 @@
     "displayNamePlaceholder": "Namn eller pseudonym",
     "identityHint": "Av som standard: dina observationer är anonyma. Tidigare observationer ändras inte.",
     "features": "Funktioner",
-    "allowAi": "Tillåt AI-förslag på art",
+    "allowAi": "Tillåt AI-förslag på art (fotot skickas till servern, men sparas inte)",
     "allowExport": "Tillåt export till open-species-servern",
-    "featuresHint": "Sparas nu, används när funktionerna finns.",
+    "featuresHint": "Serveradressen behövs för AI-förslag och för att skicka observationer.",
     "data": "Mina data",
     "exportCsv": "Exportera som CSV",
     "exportGeojson": "Exportera som GeoJSON",
@@ -104,5 +121,14 @@
     "syncNoServer": "Ange en giltig serveradress.",
     "syncDone": "Skickade: {{uploaded}}, borttagna: {{deleted}}, misslyckade: {{failed}}",
     "syncFailed": "Synkroniseringen misslyckades."
+  },
+  "map": {
+    "title": "Välj en plats",
+    "hint": "Tryck på kartan eller dra markören",
+    "confirm": "Använd den här platsen"
+  },
+  "error": {
+    "title": "Något gick fel",
+    "retry": "Försök igen"
   }
 }

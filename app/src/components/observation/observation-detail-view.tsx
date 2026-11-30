@@ -50,6 +50,9 @@ export function ObservationDetailView({
         label={t('form.species')}
         value={observation.speciesName ?? t('home.unknownSpecies')}
       />
+      {observation.taxonId !== null && (
+        <Field label={t('detail.taxonId')} value={observation.taxonId} />
+      )}
       <Field label={t('form.count')} value={String(observation.count)} />
       <Field
         label={t('form.date')}

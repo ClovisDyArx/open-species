@@ -1,16 +1,29 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  type ErrorBoundaryProps,
+} from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'react-native';
 
+import { ErrorFallback } from '@/components/error-fallback';
 import { migrate } from '@/db/database';
+import { useAutoSync } from '@/hooks/sync/use-auto-sync';
 import { useDeviceLanguage } from '@/i18n/use-device-language';
 
 migrate();
+
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <ErrorFallback error={error} retry={retry} />;
+}
 
 export default function RootLayout() {
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
   useDeviceLanguage();
+  useAutoSync();
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack screenOptions={{ headerShown: false }}>
@@ -21,6 +34,10 @@ export default function RootLayout() {
         <Stack.Screen
           name="observation/[id]"
           options={{ headerShown: true, title: t('detail.title') }}
+        />
+        <Stack.Screen
+          name="observation/pick-location"
+          options={{ headerShown: true, title: t('map.title') }}
         />
         <Stack.Screen
           name="observation/edit"

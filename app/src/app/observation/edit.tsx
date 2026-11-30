@@ -6,6 +6,7 @@ import { ThemedView } from '@/components/themes/themed-view';
 import { useObservation } from '@/hooks/observations/use-observation';
 import { useObservationForm } from '@/hooks/observations/use-observation-form';
 import { updateObservation } from '@/repositories/observation-repository';
+import { requestSync } from '@/services/sync-runner';
 import type { ObservationDetail } from '@/types/observation';
 
 type EditFormProps = { observation: ObservationDetail };
@@ -15,6 +16,7 @@ function EditForm({ observation }: EditFormProps) {
     {
       photoUri: observation.photoUri,
       speciesName: observation.speciesName ?? '',
+      taxonId: observation.taxonId,
       count: String(observation.count),
       observedAt: new Date(observation.observedAt),
       position: observation.position,
@@ -23,8 +25,20 @@ function EditForm({ observation }: EditFormProps) {
     false,
   );
 
+  function openMap() {
+    const { position } = form.draft;
+    router.push({
+      pathname: '/observation/pick-location',
+      params:
+        position !== null
+          ? { latitude: String(position.latitude), longitude: String(position.longitude) }
+          : {},
+    });
+  }
+
   function save() {
     updateObservation(observation.id, form.draft);
+    requestSync();
     router.back();
   }
 
@@ -35,6 +49,12 @@ function EditForm({ observation }: EditFormProps) {
       <ObservationForm
         draft={form.draft}
         onChange={form.setField}
+        onSpeciesChange={form.setSpeciesText}
+        onSelectTaxon={form.selectTaxon}
+        taxa={form.taxa}
+        ai={form.ai}
+        onIdentify={form.identify}
+        onOpenMap={openMap}
         isValid={form.isValid}
         isLocating={form.isLocating}
         locationDenied={form.locationDenied}

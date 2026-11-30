@@ -10,7 +10,7 @@ import { useSettings } from '@/hooks/settings/use-settings';
 import { deleteAllObservations, signPastObservations } from '@/repositories/observation-repository';
 import { exportAndShare, type ExportFormat } from '@/services/export-share';
 import { deletePhoto } from '@/services/photo-storage';
-import { syncNow } from '@/services/sync-runner';
+import { requestSync, syncNow } from '@/services/sync-runner';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -65,7 +65,10 @@ export default function SettingsScreen() {
       {
         text: t('detail.delete'),
         style: 'destructive',
-        onPress: () => deleteAllObservations().forEach(deletePhoto),
+        onPress: () => {
+          deleteAllObservations().forEach(deletePhoto);
+          requestSync();
+        },
       },
     ]);
   }

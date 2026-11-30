@@ -12,7 +12,8 @@
     "seeAll": "See all",
     "noObservations": "No observations yet",
     "unknownSpecies": "Unidentified species",
-    "newTitle": "New observation"
+    "newTitle": "New observation",
+    "draftsTitle": "Drafts"
   },
   "camera": {
     "loading": "Loading...",
@@ -46,7 +47,22 @@
     "changePhoto": "Change photo",
     "removePhoto": "Remove",
     "ai": "AI?",
-    "map": "Map"
+    "map": "Map",
+    "taxonLinked": "Linked to GBIF taxon {{id}}",
+    "taxonSearching": "Searching taxa…",
+    "taxonOffline": "Search unavailable: your text will be saved as typed.",
+    "discard": "Discard draft",
+    "discardTitle": "Discard this draft?",
+    "discardMessage": "The draft and its photo will be deleted from this phone.",
+    "aiIdentifying": "Identifying…",
+    "aiConfidence": "AI suggestion, {{percent}}% confidence",
+    "aiMessage": {
+      "disabled": "Turn on AI suggestions in the settings first.",
+      "no-server": "Enter the server address in the settings first.",
+      "unavailable": "Identification is unavailable right now.",
+      "rejected": "The server could not read this photo.",
+      "empty": "No suggestion for this photo."
+    }
   },
   "feed": {
     "title": "Observations",
@@ -64,7 +80,8 @@
     "delete": "Delete",
     "deleteTitle": "Delete this observation?",
     "deleteMessage": "This permanently deletes the observation and its photo from this phone.",
-    "notFound": "Observation not found"
+    "notFound": "Observation not found",
+    "taxonId": "Taxon"
   },
   "edit": {
     "title": "Edit observation"
@@ -85,9 +102,9 @@
     "displayNamePlaceholder": "Name or pseudonym",
     "identityHint": "Off by default: your observations are anonymous. Past observations are not changed.",
     "features": "Features",
-    "allowAi": "Allow AI species suggestions",
+    "allowAi": "Allow AI species suggestions (the photo is sent to the server, not stored)",
     "allowExport": "Allow export to the open-species server",
-    "featuresHint": "Saved now, used once these features exist.",
+    "featuresHint": "The server address is needed for AI suggestions and for sending observations.",
     "data": "My data",
     "exportCsv": "Export as CSV",
     "exportGeojson": "Export as GeoJSON",
@@ -104,5 +121,14 @@
     "syncNoServer": "Enter a valid server address.",
     "syncDone": "Sent: {{uploaded}}, deleted: {{deleted}}, failed: {{failed}}",
     "syncFailed": "Sync failed."
+  },
+  "map": {
+    "title": "Choose a position",
+    "hint": "Tap the map or drag the marker",
+    "confirm": "Use this position"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "retry": "Try again"
   }
 }

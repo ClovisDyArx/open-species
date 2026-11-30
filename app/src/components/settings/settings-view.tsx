@@ -115,23 +115,25 @@ export function SettingsView({
           value={settings.allowExport}
           onValueChange={settings.setAllowExport}
         />
+        {(settings.allowExport || settings.allowAi) && (
+          <TextInput
+            value={settings.serverUrl}
+            onChangeText={settings.setServerUrl}
+            placeholder={t('settings.serverUrlPlaceholder')}
+            placeholderTextColor={theme.textSecondary}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            style={{
+              color: theme.text,
+              backgroundColor: theme.backgroundElement,
+              borderRadius: 8,
+              padding: 12,
+            }}
+          />
+        )}
         {settings.allowExport && (
           <>
-            <TextInput
-              value={settings.serverUrl}
-              onChangeText={settings.setServerUrl}
-              placeholder={t('settings.serverUrlPlaceholder')}
-              placeholderTextColor={theme.textSecondary}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              style={{
-                color: theme.text,
-                backgroundColor: theme.backgroundElement,
-                borderRadius: 8,
-                padding: 12,
-              }}
-            />
             <Button title={t('settings.syncNow')} onPress={onSyncNow} disabled={isSyncing} />
             {syncMessage !== null && <ThemedText type="small">{syncMessage}</ThemedText>}
           </>

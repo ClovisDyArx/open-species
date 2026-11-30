@@ -1,5 +1,6 @@
 import { useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'react-native';
 
@@ -9,6 +10,7 @@ import { ThemedText } from '@/components/themes/themed-text';
 import { ThemedView } from '@/components/themes/themed-view';
 import { useCapturePhoto } from '@/hooks/camera/use-capture-photo';
 import { usePickFromGallery } from '@/hooks/camera/use-pick-from-gallery';
+import { extractPhotoMetadata, type PhotoMetadata } from '@/services/photo-metadata';
 
 export default function CameraScreen() {
   const { t } = useTranslation();
@@ -24,16 +26,30 @@ export default function CameraScreen() {
     toggleFacing,
   } = useCapturePhoto();
   const { isPicking, pickFromGallery } = usePickFromGallery();
+  const [metadata, setMetadata] = useState<PhotoMetadata | null>(null);
 
   async function handlePickFromGallery() {
     const picked = await pickFromGallery();
     if (picked) {
+      setMetadata(extractPhotoMetadata(picked.exif));
       selectPhoto(picked.uri);
     }
   }
 
   function confirmPicture() {
-    router.replace({ pathname: '/observation/new', params: { photoUri } });
+    router.replace({
+      pathname: '/observation/new',
+      params: {
+        photoUri,
+        ...(metadata?.observedAt ? { observedAt: metadata.observedAt.toISOString() } : {}),
+        ...(metadata?.position
+          ? {
+              latitude: String(metadata.position.latitude),
+              longitude: String(metadata.position.longitude),
+            }
+          : {}),
+      },
+    });
   }
 
   if (permission === null) {
@@ -54,7 +70,16 @@ export default function CameraScreen() {
   }
 
   if (photoUri !== null) {
-    return <PhotoPreview uri={photoUri} onCancel={retake} onUse={confirmPicture} />;
+    return (
+      <PhotoPreview
+        uri={photoUri}
+        onCancel={() => {
+          setMetadata(null);
+          retake();
+        }}
+        onUse={confirmPicture}
+      />
+    );
   }
 
   return (

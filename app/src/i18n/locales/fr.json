@@ -12,7 +12,8 @@
     "seeAll": "Tout voir",
     "noObservations": "Aucune observation pour l'instant",
     "unknownSpecies": "Espèce non identifiée",
-    "newTitle": "Nouvelle observation"
+    "newTitle": "Nouvelle observation",
+    "draftsTitle": "Brouillons"
   },
   "camera": {
     "loading": "Chargement...",
@@ -46,7 +47,22 @@
     "changePhoto": "Changer la photo",
     "removePhoto": "Retirer",
     "ai": "IA ?",
-    "map": "Carte"
+    "map": "Carte",
+    "taxonLinked": "Lié au taxon GBIF {{id}}",
+    "taxonSearching": "Recherche de taxons…",
+    "taxonOffline": "Recherche indisponible : ton texte sera enregistré tel quel.",
+    "discard": "Supprimer le brouillon",
+    "discardTitle": "Supprimer ce brouillon ?",
+    "discardMessage": "Le brouillon et sa photo seront supprimés de ce téléphone.",
+    "aiIdentifying": "Identification…",
+    "aiConfidence": "Suggestion de l'IA, confiance {{percent}} %",
+    "aiMessage": {
+      "disabled": "Active d'abord les suggestions par IA dans les réglages.",
+      "no-server": "Saisis d'abord l'adresse du serveur dans les réglages.",
+      "unavailable": "L'identification est indisponible pour le moment.",
+      "rejected": "Le serveur n'a pas pu lire cette photo.",
+      "empty": "Aucune suggestion pour cette photo."
+    }
   },
   "feed": {
     "title": "Observations",
@@ -64,7 +80,8 @@
     "delete": "Supprimer",
     "deleteTitle": "Supprimer cette observation ?",
     "deleteMessage": "L'observation et sa photo seront définitivement supprimées de ce téléphone.",
-    "notFound": "Observation introuvable"
+    "notFound": "Observation introuvable",
+    "taxonId": "Taxon"
   },
   "edit": {
     "title": "Modifier l'observation"
@@ -85,9 +102,9 @@
     "displayNamePlaceholder": "Nom ou pseudonyme",
     "identityHint": "Désactivé par défaut : tes observations sont anonymes. Les observations passées ne sont pas modifiées.",
     "features": "Fonctionnalités",
-    "allowAi": "Autoriser les suggestions d'espèce par IA",
+    "allowAi": "Autoriser les suggestions d'espèce par IA (la photo est envoyée au serveur, sans être conservée)",
     "allowExport": "Autoriser l'export vers le serveur open-species",
-    "featuresHint": "Enregistré dès maintenant, utilisé quand ces fonctionnalités existeront.",
+    "featuresHint": "L'adresse du serveur est nécessaire pour les suggestions par IA et pour l'envoi des observations.",
     "data": "Mes données",
     "exportCsv": "Exporter en CSV",
     "exportGeojson": "Exporter en GeoJSON",
@@ -104,5 +121,14 @@
     "syncNoServer": "Saisis une adresse de serveur valide.",
     "syncDone": "Envoyées : {{uploaded}}, supprimées : {{deleted}}, échecs : {{failed}}",
     "syncFailed": "La synchronisation a échoué."
+  },
+  "map": {
+    "title": "Choisir une position",
+    "hint": "Touche la carte ou déplace le marqueur",
+    "confirm": "Utiliser cette position"
+  },
+  "error": {
+    "title": "Une erreur est survenue",
+    "retry": "Réessayer"
   }
 }
