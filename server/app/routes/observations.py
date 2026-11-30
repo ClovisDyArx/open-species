@@ -49,13 +49,24 @@ def list_observations(
         return repository.list_public(conn, limit, before, parse_bbox(bbox))
 
 
+@router.get("/me/observations", response_model=list[ObservationOut])
+def list_my_observations(
+    owner: ContributorHash,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[ObservationOut]:
+    with connection() as conn:
+        return repository.list_of(conn, owner, limit, offset)
+
+
 @router.get("/observations/{observation_id}", response_model=ObservationOut)
 def get_observation(observation_id: UUID) -> ObservationOut:
     with connection() as conn:
         found = repository.get(conn, observation_id)
+        sensitive = repository.sensitive_taxon_ids(conn)
     if found is None or found[0].status != "saved":
         raise HTTPException(status_code=404, detail="Observation not found")
-    return found[0]
+    return repository.generalize(found[0], sensitive)
 
 
 @router.delete("/observations/{observation_id}", status_code=204)

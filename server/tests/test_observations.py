@@ -7,6 +7,7 @@ from PIL import Image
 
 from app import repository
 from app.config import settings
+from app.db import connection
 from app.services import identify
 from tests.conftest import make_jpeg_with_exif
 
@@ -245,3 +246,47 @@ def test_identify_passes_rejections_through_and_requires_contributor(client, own
     assert rejected.status_code == 422
     assert rejected.json()["detail"] == "Not a valid image"
     assert client.post("/identify", files=files).status_code == 422
+
+
+def test_me_lists_only_own_observations_including_archived(client, owner, other_owner, payload):
+    mine = uuid4()
+    archived = uuid4()
+    client.put(f"/observations/{mine}", json=payload, headers=owner)
+    client.put(f"/observations/{archived}", json={**payload, "status": "archived"}, headers=owner)
+    client.put(f"/observations/{uuid4()}", json=payload, headers=other_owner)
+
+    listed = client.get("/me/observations", headers=owner).json()
+    assert {item["id"] for item in listed} == {str(mine), str(archived)}
+    assert len(client.get("/me/observations?limit=1", headers=owner).json()) == 1
+    assert len(client.get("/me/observations?offset=1", headers=owner).json()) == 1
+
+
+def test_me_requires_contributor_header(client):
+    assert client.get("/me/observations").status_code == 422
+
+
+def test_sensitive_taxa_are_generalized_publicly_but_not_for_the_owner(client, owner, payload):
+    observation_id = uuid4()
+    with connection() as conn:
+        conn.execute("INSERT INTO sensitive_taxa (taxon_id) VALUES ('gbif:9705453')")
+    try:
+        client.put(f"/observations/{observation_id}", json=payload, headers=owner)
+
+        public = client.get("/observations").json()[0]
+        assert (public["latitude"], public["longitude"]) == (59.3, 18.1)
+        assert public["accuracy_m"] == 15000.0
+        single = client.get(f"/observations/{observation_id}").json()
+        assert single["latitude"] == 59.3
+        assert "59.3293" not in client.get("/exports/observations.csv").text
+        assert "59.3293" not in client.get("/exports/observations.geojson").text
+
+        mine = client.get("/me/observations", headers=owner).json()[0]
+        assert mine["latitude"] == 59.3293
+    finally:
+        with connection() as conn:
+            conn.execute("TRUNCATE sensitive_taxa")
+
+
+def test_other_taxa_keep_exact_coordinates(client, owner, payload):
+    client.put(f"/observations/{uuid4()}", json=payload, headers=owner)
+    assert client.get("/observations").json()[0]["latitude"] == 59.3293

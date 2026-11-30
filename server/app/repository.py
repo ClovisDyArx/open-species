@@ -15,6 +15,26 @@ SELECT_COLUMNS = """
 """
 
 
+GENERALIZED_DECIMALS = 1
+GENERALIZED_ACCURACY_M = 15000.0
+
+
+def sensitive_taxon_ids(conn: Connection) -> set[str]:
+    return {row["taxon_id"] for row in conn.execute("SELECT taxon_id FROM sensitive_taxa")}
+
+
+def generalize(observation: ObservationOut, sensitive: set[str]) -> ObservationOut:
+    if observation.taxon_id is None or observation.taxon_id not in sensitive:
+        return observation
+    return observation.model_copy(
+        update={
+            "latitude": round(observation.latitude, GENERALIZED_DECIMALS),
+            "longitude": round(observation.longitude, GENERALIZED_DECIMALS),
+            "accuracy_m": GENERALIZED_ACCURACY_M,
+        }
+    )
+
+
 def upsert(
     conn: Connection, observation_id: UUID, owner: str, data: ObservationIn
 ) -> ObservationOut | None:
@@ -78,6 +98,19 @@ def list_public(
         """,
         params,
     ).fetchall()
+    sensitive = sensitive_taxon_ids(conn)
+    return [generalize(ObservationOut(**row), sensitive) for row in rows]
+
+
+def list_of(conn: Connection, owner: str, limit: int, offset: int) -> list[ObservationOut]:
+    rows = conn.execute(
+        f"""
+        SELECT {SELECT_COLUMNS} FROM observations
+        WHERE contributor_hash = %s
+        ORDER BY observed_at DESC, id DESC LIMIT %s OFFSET %s
+        """,
+        (owner, limit, offset),
+    ).fetchall()
     return [ObservationOut(**row) for row in rows]
 
 
@@ -86,6 +119,7 @@ EXPORT_PAGE_SIZE = 1000
 
 def iter_public(conn: Connection, page_size: int | None = None) -> Iterator[ObservationOut]:
     size = page_size or EXPORT_PAGE_SIZE
+    sensitive = sensitive_taxon_ids(conn)
     cursor: tuple[datetime, UUID] | None = None
     while True:
         condition = "status = 'saved'"
@@ -102,7 +136,7 @@ def iter_public(conn: Connection, page_size: int | None = None) -> Iterator[Obse
             params,
         ).fetchall()
         for row in rows:
-            yield ObservationOut(**row)
+            yield generalize(ObservationOut(**row), sensitive)
         if len(rows) < size:
             return
         cursor = (rows[-1]["observed_at"], rows[-1]["id"])
